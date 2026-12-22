@@ -13,3 +13,11 @@ overrides:
   # customizados entram em loop infinito com size zero). Override forca a
   # versao corrigida (linha 3.x, CJS) ate o upstream atualizar.
   'postcss>nanoid': '>=3.3.18 <4'
+  # O ExcelJS 4.4 ainda exige unzipper 0.10.x, vulnerável a Zip Slip (GHSA-2756-j7rr-9464).
+  'exceljs>unzipper': '^0.12.5'
+  # O carregador do Drizzle Kit ainda pede esbuild 0.18. Use a mesma série corrigida do Drizzle Kit (GHSA-67mh-4wv8-2f99).
+  '@esbuild-kit/core-utils>esbuild': '^0.25.12'
+
+patchedDependencies:
+  # Com unzipper 0.12, o iterador nativo aguarda todos os arquivos do ZIP antes de ler as abas.
+  exceljs@4.4.0: patches/exceljs@4.4.0.patch
