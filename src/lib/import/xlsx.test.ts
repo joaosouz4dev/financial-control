@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync } from 'node:fs'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import ExcelJS from 'exceljs'
 import { parseWorkbook, parsePeriodFromFilename, parseInstallment } from './xlsx'
 
 describe('parsePeriodFromFilename', () => {
@@ -34,6 +38,34 @@ describe('parseInstallment', () => {
   ])('nao confunde %s com parcelamento', (desc) => {
     expect(parseInstallment(desc)).toBeNull()
   })
+})
+
+it('lê a mesma planilha pelo importador e pelo leitor de streaming do ExcelJS', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'financial-control-xlsx-'))
+  try {
+    const filename = 'Controle Financeiro 07_2026.xlsx'
+    const path = join(dir, filename)
+    const workbook = new ExcelJS.Workbook()
+    const sheet = workbook.addWorksheet('Dados')
+    sheet.addRow(['CONTROLE DE DESPESAS', null, 'PAGAMENTO', 'VENCIMENTO', 'CATEGORIA'])
+    sheet.addRow([32.15, 'Mercado', 10, 11, 'Alimentação'])
+    await workbook.xlsx.writeFile(path)
+
+    const parsed = await parseWorkbook(path, filename)
+    expect(parsed.warnings).toEqual([])
+    expect(parsed.stats.totalExpenseCents).toBe(3215)
+
+    // O leitor de streaming usa o unzipper e precisa receber as últimas entradas do ZIP.
+    const descriptions = []
+    for await (const worksheet of new ExcelJS.stream.xlsx.WorkbookReader(path, {})) {
+      for await (const row of worksheet) {
+        if (row.number > 1) descriptions.push(row.getCell(2).text)
+      }
+    }
+    expect(descriptions).toEqual(['Mercado'])
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
 })
 
 // Roda so quando as planilhas reais estao presentes (gitignoradas).

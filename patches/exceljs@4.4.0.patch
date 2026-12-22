@@ -1,0 +1,10 @@
+diff --git a/lib/stream/xlsx/workbook-reader.js b/lib/stream/xlsx/workbook-reader.js
+index 0d3afd62a54ebc566ac430a0741c9d51f8b12888..957a2596e71b1663798e08081ef17a856cb6f791 100644
+--- a/lib/stream/xlsx/workbook-reader.js
++++ b/lib/stream/xlsx/workbook-reader.js
+@@ -88,4 +88,4 @@ class WorkbookReader extends EventEmitter {
+-    for await (const entry of iterateStream(zip)) {
++    for await (const entry of zip) {
+       let match;
+       let sheetNo;
+       switch (entry.path) {
