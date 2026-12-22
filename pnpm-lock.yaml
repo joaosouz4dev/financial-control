@@ -11,7 +11,9 @@ overrides:
   '@esbuild-kit/core-utils>esbuild': ^0.25.12
 
 patchedDependencies:
-  exceljs@4.4.0: af51a9756f0beeab81c4d5c4fd344b7a1fc0fe839d8b0ee402905831d961ad2d
+  exceljs@4.4.0:
+    hash: af51a9756f0beeab81c4d5c4fd344b7a1fc0fe839d8b0ee402905831d961ad2d
+    path: patches/exceljs@4.4.0.patch
 
 importers:
 
